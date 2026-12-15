@@ -5,6 +5,8 @@ from typing import TextIO
 import pandas as pd
 from tqdm import tqdm
 
+from dhlab_language_detect.language_codes import sami_language_codes
+
 
 def language_percentages_tokens(df: pd.DataFrame, lang_column: str) -> dict[str, float]:
     """Make a dict of {langcode: % of tokens in this language} (after filter)"""
@@ -21,9 +23,6 @@ def language_percentages_paragraphs(
     total_paragraphs = len(df)
     languages = df.groupby(lang_column).count() / total_paragraphs
     return languages.to_dict()["dhlabid"]
-
-
-sami_language_codes = ["sme", "sma", "smj", "smi", "sms", "smn"]
 
 
 def statistics_per_text(df: pd.DataFrame, lang_column: str) -> pd.DataFrame:
