@@ -33,7 +33,10 @@ if __name__ == "__main__":
     output_dir.mkdir(exist_ok=True)
 
     if not metadata_file.exists():
-        logger.error("%s does not exist, run the scripts in order of number prefixes")
+        logger.error(
+            "%s does not exist, run the scripts in order of number prefixes",
+            metadata_file,
+        )
         sys.exit(1)
 
     df = pd.read_json(

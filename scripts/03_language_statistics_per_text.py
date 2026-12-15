@@ -102,7 +102,7 @@ if __name__ == "__main__":
     # juster avhengig av datamaskin
     max_workers = 8
 
-    data_dir = Path(__file__).parent / "data"
+    data_dir = Path("data")
 
     csvs = list((data_dir / "db_langs/").glob("*.csv"))
 

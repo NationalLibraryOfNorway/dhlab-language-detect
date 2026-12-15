@@ -10,4 +10,4 @@ COPY pyproject.toml .
 RUN pip install . --break-system-packages
 
 COPY models .
-COPY detect.py .
+COPY scripts/01_detect.py .
