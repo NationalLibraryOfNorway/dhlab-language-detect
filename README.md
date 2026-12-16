@@ -72,7 +72,7 @@ Skriptene i `scripts/measure_agreement/` sammenligner språkkodene i biblioteket
 - `01_get_library_metadata.py` henter metadata (inkludert språkkoder) fra Nettbibliotekets API for alle bøkene i `data/language_statistics_gielladetect.jsonl`, og skriver til `data/library_metadata.jsonl`.
 - `02_describe_library_languages.py` teller hvor mange språkkoder bøkene har og hvor ofte hver språkkode forekommer. Skriver `num_languages.jsonl` og `language_codes_freqs.jsonl`.
 - `02_get_top_n_predicted_languages.py` finner de 7 mest detekterte språkene per bok for hver modell. Skriver `{modell}_top_7_languages.jsonl`.
-- `03_count_confusion_languages.py` teller hvilke språkkoder i metadata som ikke ble detektert, og hvilke detekterte språk som ikke står i metadata. Skriver `{modell}_confused_languages_{tokens,paragraphs}.jsonl`.
+- `03_count_disagreeing_languages.py` teller hvilke språkkoder i metadata som ikke ble detektert, og hvilke detekterte språk som ikke står i metadata. Skriver `{modell}_disagreeing_languages_{tokens,paragraphs}.jsonl`.
 - `03_measure_classifier_precision@k.py` måler normalisert precision@k (k=1–4) mellom bibliotekets språkkoder og de detekterte språkene. Skriver `{modell}_scores.jsonl` (per bok) og `{modell}_aggregate_scores.json` (gjennomsnitt).
 
 Utfilene fra `02_*` og `03_*` skrives til [data/catalogue_languages_vs_detected_languages/](data/catalogue_languages_vs_detected_languages).

@@ -26,11 +26,11 @@ if __name__ == "__main__":
             orient="records",
         )
 
-        confusion_counter = defaultdict(Counter)
+        disagreement_counter = defaultdict(Counter)
 
         for i, row in tqdm(
             predicted_df.iterrows(),
-            desc=f"Measuring confused language pairs for model {model}",
+            desc=f"Measuring disagreeing language pairs for model {model}",
             total=len(predicted_df),
         ):
             library_languages = set(row.library_languages)
@@ -48,7 +48,7 @@ if __name__ == "__main__":
                 # Library languages that were not predicted
                 only_library = tuple(sorted(library_languages - predicted_languages))
 
-                confusion_counter[agg_method][(only_library, only_pred)] += 1
+                disagreement_counter[agg_method][(only_library, only_pred)] += 1
 
         for agg_method in ["tokens", "paragraphs"]:
             df = pd.DataFrame(
@@ -56,19 +56,19 @@ if __name__ == "__main__":
                     {
                         "library lang codes": library_langs,
                         "predicted lang codes": predicted_langs,
-                        "number of times confused": count,
+                        "number of disagreements": count,
                     }
-                    for (library_langs, predicted_langs), count in confusion_counter[
+                    for (library_langs, predicted_langs), count in disagreement_counter[
                         agg_method
                     ].items()
                 ]
-            ).sort_values("number of times confused", ascending=False)
+            ).sort_values("number of disagreements", ascending=False)
             df.to_json(
-                data_dir / f"{model}_confused_languages_{agg_method}.jsonl",
+                data_dir / f"{model}_disagreeing_languages_{agg_method}.jsonl",
                 lines=True,
                 orient="records",
                 index=False,
             )
             logger.info(
-                "Wrote %s", data_dir / f"{model}_confused_languages_{agg_method}.jsonl"
+                "Wrote %s", data_dir / f"{model}_disagreeing_languages_{agg_method}.jsonl"
             )
