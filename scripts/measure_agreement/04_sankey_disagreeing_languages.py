@@ -40,8 +40,6 @@ def make_sankey(pair_counter: Counter, num_pairs: int) -> go.Sankey:
 
 if __name__ == "__main__":
     data_dir = Path("data/catalogue_languages_vs_detected_languages")
-    figures_dir = Path("data/figures/disagreeing_languages/")
-    figures_dir.mkdir(exist_ok=True, parents=True)
     num_pairs = 25
 
     language_detection_models = ["gielladetect", "glotlid"]
@@ -71,6 +69,5 @@ if __name__ == "__main__":
 
     fig = figure_with_dropdown(sankeys, titles)
     fig.update_layout(width=900, height=750)
-    sankey_file = figures_dir / "disagreeing_languages_sankey.html"
-    fig.write_html(sankey_file)
-    logger.info("Wrote %s", sankey_file)
+    # Opens the figure in the browser, served from a temporary local server
+    fig.show()

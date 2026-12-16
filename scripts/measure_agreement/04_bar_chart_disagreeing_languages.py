@@ -31,8 +31,6 @@ def make_bar_chart(pair_counter: Counter, num_pairs: int) -> go.Bar:
 
 if __name__ == "__main__":
     data_dir = Path("data/catalogue_languages_vs_detected_languages")
-    figures_dir = Path("data/figures/disagreeing_languages/")
-    figures_dir.mkdir(exist_ok=True, parents=True)
     num_pairs = 25
 
     language_detection_models = ["gielladetect", "glotlid"]
@@ -73,6 +71,5 @@ if __name__ == "__main__":
         width=900,
         height=800,
     )
-    bar_chart_file = figures_dir / "disagreeing_languages_bar_chart.html"
-    fig.write_html(bar_chart_file)
-    logger.info("Wrote %s", bar_chart_file)
+    # Opens the figure in the browser, served from a temporary local server
+    fig.show()
