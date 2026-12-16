@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 from tqdm import tqdm
 
-from dhlab_language_detect.language_codes import to_iso639_3
+from dhlab_language_detect.language_codes import describe_language_code
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
@@ -23,7 +23,7 @@ def map_language_statistics(language_statistics: dict[str, float]) -> dict[str, 
     # Codes that map to the same ISO 639-3 code get their shares summed
     mapped = defaultdict(float)
     for lang, share in language_statistics.items():
-        mapped[to_iso639_3(lang)] += share
+        mapped[describe_language_code(lang)["ISO 639-3 code"]] += share
     return dict(mapped)
 
 
@@ -61,7 +61,12 @@ if __name__ == "__main__":
     df = df[df.library_languages.apply(len) > 0]
 
     df["library_languages"] = df.library_languages.apply(
-        lambda langs: sorted({to_iso639_3(lang, library_code=True) for lang in langs})
+        lambda langs: sorted(
+            {
+                describe_language_code(lang, library_code=True)["ISO 639-3 code"]
+                for lang in langs
+            }
+        )
     )
 
     language_detection_models = ["gielladetect", "glotlid"]

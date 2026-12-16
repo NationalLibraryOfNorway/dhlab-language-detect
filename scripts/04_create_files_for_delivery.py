@@ -30,16 +30,6 @@ columns_for_delivery = (
 SHARE_DECIMALS = 4
 
 
-def has_enough_sami_paragraphs(
-    paragraph_statistics: dict[str, float], min_sami_paragraph_share: float
-) -> bool:
-    """Check if at least one Sámi language has a paragraph share at or above the threshold"""
-    return any(
-        paragraph_statistics.get(lang, 0.0) >= min_sami_paragraph_share
-        for lang in sami_language_codes
-    )
-
-
 def make_delivery_record(
     json_line: dict, urn: str, metadata: dict, statistic: str
 ) -> dict:
@@ -120,12 +110,14 @@ def make_files_for_delivery(
     ):
         for lines in itertools.batched(tqdm(in_f, unit=" lines"), batch_size):
             json_lines = [json.loads(line) for line in lines]
+            # Check if at least one Sámi language has a paragraph share at or above the threshold
             books = [
                 json_line
                 for json_line in json_lines
-                if has_enough_sami_paragraphs(
-                    json_line["language_statistics_paragraphs"],
-                    min_sami_paragraph_share,
+                if any(
+                    json_line["language_statistics_paragraphs"].get(lang, 0.0)
+                    >= min_sami_paragraph_share
+                    for lang in sami_language_codes
                 )
             ]
             num_skipped += len(json_lines) - len(books)

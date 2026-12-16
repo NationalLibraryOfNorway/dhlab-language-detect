@@ -77,7 +77,3 @@ def describe_language_code(
         "scope": scopes.get(language.scope, language.scope),
         "ISO 639-3 code": language.retire_change_to or language.part3 or code,
     }
-
-
-def to_iso639_3(code: str, library_code: bool = False) -> str:
-    return describe_language_code(code, library_code)["ISO 639-3 code"]

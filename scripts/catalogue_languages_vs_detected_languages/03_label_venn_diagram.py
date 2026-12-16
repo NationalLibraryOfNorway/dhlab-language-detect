@@ -13,7 +13,7 @@ from matplotlib_venn import venn3
 from matplotlib_venn.layout.venn3 import DefaultLayoutAlgorithm
 
 from dhlab_language_detect.colors import categorical_colors, pastel_alpha
-from dhlab_language_detect.language_codes import to_iso639_3
+from dhlab_language_detect.language_codes import describe_language_code
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
@@ -25,10 +25,6 @@ def glotlid_labels(model_file: str) -> set[str]:
     return {
         label.replace("__label__", "").split("_")[0] for label in model.get_labels()
     }
-
-
-def gielladetect_labels() -> set[str]:
-    return set(Classifier().langs)
 
 
 def library_labels(language_codes_file: Path) -> set[str]:
@@ -51,15 +47,6 @@ def venn_regions(sources: dict[str, set[str]]) -> list[tuple[str, set[str]]]:
                     description += f", not in {excluded[0]}"
             regions.append((description, codes))
     return regions
-
-
-def venn_region_codes(sources: dict[str, set[str]]) -> dict[str, list[str]]:
-    return {
-        description: sorted(codes)
-        for description, codes in venn_regions(sources)
-        # too many codes to be useful
-        if description != "only in glotlid"
-    }
 
 
 def plot_venn(ax: plt.Axes, sources: dict[str, set[str]], title: str) -> None:
@@ -103,14 +90,20 @@ if __name__ == "__main__":
 
     sources = {
         "glotlid": glotlid_labels(model_file),
-        "gielladetect": gielladetect_labels(),
+        "gielladetect": set(Classifier().langs),
         "library metadata": library_labels(language_codes_file),
     }
     mapped_sources = {
-        "glotlid": {to_iso639_3(code) for code in sources["glotlid"]},
-        "gielladetect": {to_iso639_3(code) for code in sources["gielladetect"]},
+        "glotlid": {
+            describe_language_code(code)["ISO 639-3 code"]
+            for code in sources["glotlid"]
+        },
+        "gielladetect": {
+            describe_language_code(code)["ISO 639-3 code"]
+            for code in sources["gielladetect"]
+        },
         "library metadata": {
-            to_iso639_3(code, library_code=True)
+            describe_language_code(code, library_code=True)["ISO 639-3 code"]
             for code in sources["library metadata"]
         },
     }
@@ -119,8 +112,16 @@ if __name__ == "__main__":
     with codes_file.open("w") as f:
         json.dump(
             {
-                "before mapping to ISO 639-3": venn_region_codes(sources),
-                "after mapping to ISO 639-3": venn_region_codes(mapped_sources),
+                title: {
+                    description: sorted(codes)
+                    for description, codes in venn_regions(venn_sources)
+                    # too many codes to be useful
+                    if description != "only in glotlid"
+                }
+                for title, venn_sources in [
+                    ("before mapping to ISO 639-3", sources),
+                    ("after mapping to ISO 639-3", mapped_sources),
+                ]
             },
             f,
             indent=2,
