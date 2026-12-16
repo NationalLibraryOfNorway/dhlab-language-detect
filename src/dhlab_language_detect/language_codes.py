@@ -1,8 +1,8 @@
+import csv
 import functools
+from importlib.resources import files
 
 from iso639 import Language, LanguageNotFoundError
-
-from dhlab_language_detect.iso639_5 import iso639_5_codes
 
 sami_language_codes = ["sme", "sma", "smj", "smi", "sms", "smn"]
 
@@ -16,6 +16,14 @@ obsolete_marc_codes = {
     "tag": "tgl",  # Tagalog
 }
 
+# ISO 639-5 codes for language families and groups, with English names.
+# Source: Library of Congress, ISO 639-5 registration authority,
+# https://id.loc.gov/vocabulary/iso639-5.tsv (retrieved 2026-12-16)
+with (files("dhlab_language_detect") / "iso639-5.tsv").open(encoding="utf-8") as f:
+    iso639_5_codes = {
+        row["code"]: row["Label (English)"]
+        for row in csv.DictReader(f, delimiter="\t")
+    }
 
 scopes = {"I": "individual", "M": "macrolanguage", "S": "special"}
 
