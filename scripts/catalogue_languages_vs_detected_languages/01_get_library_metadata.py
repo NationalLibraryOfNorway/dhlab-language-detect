@@ -22,18 +22,23 @@ def get_metadata_for_dhlabid(dhlabid: str) -> dict:
 
 
 if __name__ == "__main__":
-    # Input to this script is the output file from scripts/03_language_statistics_per_text.py
-    input_file = Path("data/language_statistics_gielladetect.jsonl")
+    # Input to this script is the output of scripts/01_detect.py, one csv per database
+    input_dir = Path("data/db_langs/")
     output_file = Path("data/library_metadata.jsonl")
     max_workers = 8
 
-    assert input_file.exists(), (
-        f"{input_file} does not exist, run scripts/03_language_statistics_per_text.py first"
-    )
+    csvs = sorted(input_dir.glob("*.csv"))
+    assert csvs, f"No csv files in {input_dir}, run scripts/01_detect.py first"
 
-    logger.info("Reading dhlabids")
-    dhlabids = pd.read_json(input_file, lines=True, orient="records").dhlabid
-    logger.info("Read %d dhlabids", len(dhlabids))
+    # The csvs have one row per paragraph, but we only need one lookup per book
+    dhlabids = sorted(
+        {
+            dhlabid
+            for csv_file in tqdm(csvs, desc="Reading dhlabids")
+            for dhlabid in pd.read_csv(csv_file, usecols=["dhlabid"]).dhlabid
+        }
+    )
+    logger.info("Read %d dhlabids from %d csv files", len(dhlabids), len(csvs))
 
     with (
         output_file.open("w") as out_f,
