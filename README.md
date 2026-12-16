@@ -67,12 +67,16 @@ Vi ser spesifikt på hvilke bøker hvor lulesamisk er detektert av gielladetect,
 M.a.o litt eksempelkode for hvordan man kan jobbe videre med disse dataene.  
 
 ### Bibliotekets språkmetadata vs. detekterte språk
-Skriptene i `scripts/measure_agreement/` sammenligner språkkodene i bibliotekets metadata med språkene som er detektert av gielladetect og glotlid. De har sin egen nummerering, men forutsetter at `scripts/03_language_statistics_per_text.py` har kjørt.
+Skriptene i `scripts/catalogue_languages_vs_detected_languages/` sammenligner språkkodene i bibliotekets metadata med språkene som er detektert av gielladetect og glotlid. De har sin egen nummerering, men forutsetter at `scripts/03_language_statistics_per_text.py` har kjørt.
+
+Bibliotekets metadata og modellene bruker forskjellige kodesystemer (f.eks. `ger` i metadata og `deu` fra modellene). Derfor mappes alle språkkoder til ISO 639-3 med `to_iso639_3` i `src/dhlab_language_detect/language_codes.py` før de sammenlignes. Funksjonen håndterer ISO 639-1, 639-2B/T, utgåtte 639-3-koder, ISO 639-5-koder for språkfamilier (f.eks. `smi`) og utgåtte MARC-koder fra bibliotekets metadata (f.eks. `lap`).
 
 - `01_get_library_metadata.py` henter metadata (inkludert språkkoder) fra Nettbibliotekets API for alle bøkene i `data/language_statistics_gielladetect.jsonl`, og skriver til `data/library_metadata.jsonl`.
-- `02_describe_library_languages.py` teller hvor mange språkkoder bøkene har og hvor ofte hver språkkode forekommer. Skriver `num_languages.jsonl` og `language_codes_freqs.jsonl`.
-- `02_get_top_n_predicted_languages.py` finner de 7 mest detekterte språkene per bok for hver modell. Skriver `{modell}_top_7_languages.jsonl`.
-- `03_count_disagreeing_languages.py` teller hvilke språkkoder i metadata som ikke ble detektert, og hvilke detekterte språk som ikke står i metadata. Skriver `{modell}_disagreeing_languages_{tokens,paragraphs}.jsonl`.
+- `02_describe_library_languages.py` teller hvor mange språkkoder bøkene har og hvor ofte hver språkkode forekommer. Skriver `num_languages.jsonl` og `language_codes_freqs.jsonl`, logger en oppsummering av kodetyper og scope (f.eks. hvilke koder som er makrospråk eller spesialkoder som `mul` og `und`), og lager et kakediagram av de vanligste språkkodene.
+- `02_get_top_n_predicted_languages.py` mapper bibliotekets språkkoder og de detekterte språkene til ISO 639-3, og finner de 7 mest detekterte språkene per bok for hver modell. Skriver `{modell}_top_7_languages.jsonl`.
+- `03_count_disagreeing_languages.py` teller hvilke språkkoder i metadata som ikke ble detektert, og hvilke detekterte språk som ikke står i metadata. Skriver `{modell}_disagreeing_languages_{tokens,paragraphs}.jsonl`, og en versjon uten spesialkodene `mul`, `und`, `zxx` og `mis` (`..._without_special_codes.jsonl`).
+- `03_label_venn_diagram.py` sammenligner hvilke språkkoder som finnes i glotlid-modellen, gielladetect-modellen og bibliotekets metadata, i et Venn-diagram før og etter mapping til ISO 639-3. Skriver kodene i hver del av diagrammet (unntatt de som bare finnes i glotlid) til `language_label_sources_venn_codes.json`.
 - `03_measure_classifier_precision@k.py` måler normalisert precision@k (k=1–4) mellom bibliotekets språkkoder og de detekterte språkene. Skriver `{modell}_scores.jsonl` (per bok) og `{modell}_aggregate_scores.json` (gjennomsnitt).
+- `04_bar_chart_disagreeing_languages.py` og `04_sankey_disagreeing_languages.py` viser de vanligste uenighetene mellom bibliotekets språkkode og predikert språkkode, som stolpediagram og Sankey-diagram. Figurene er interaktive og åpnes i nettleseren (ingen fil skrives); velg modell, aggregeringsmetode og om spesialkoder er med i nedtrekksmenyen.
 
-Utfilene fra `02_*` og `03_*` skrives til [data/catalogue_languages_vs_detected_languages/](data/catalogue_languages_vs_detected_languages).
+Utfilene fra `02_*` og `03_*` skrives til [data/catalogue_languages_vs_detected_languages/](data/catalogue_languages_vs_detected_languages), og figurene (kakediagram og Venn-diagram) til [data/figures/](data/figures).
