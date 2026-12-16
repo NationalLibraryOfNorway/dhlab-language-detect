@@ -21,8 +21,8 @@ retry_strategy = Retry(
 _thread_local = threading.local()
 
 
+# requests.Session is not guaranteed to be thread-safe
 def get_session() -> requests.Session:
-    """One session per worker thread, since requests.Session is not guaranteed to be thread-safe"""
     if not hasattr(_thread_local, "session"):
         session = requests.Session()
         adapter = HTTPAdapter(max_retries=retry_strategy)
@@ -31,14 +31,9 @@ def get_session() -> requests.Session:
     return _thread_local.session
 
 
+# functools.cache does not cache exceptions, so failed lookups are retried on the next call
 @functools.cache
 def fetch_urn(dhlabid: str) -> str | None:
-    """Fetch urn for a dhlabid from the API. Returns None if the dhlabid is not found (404).
-
-    Cached so the same book is only looked up once per process. Other errors
-    are raised after retries, and functools.cache does not cache exceptions,
-    so failed lookups are tried again on the next call.
-    """
     r = get_session().get(
         f"https://api.nb.no/dhlab/id/{dhlabid}", timeout=REQUEST_TIMEOUT
     )
@@ -50,11 +45,6 @@ def fetch_urn(dhlabid: str) -> str | None:
 
 @functools.cache
 def fetch_metadata(urn: str) -> dict | None:
-    """Fetch the delivery fields from nb.no/items metadata. Returns None if the urn is not found (404).
-
-    Cached and raises on other errors, like fetch_urn. Only the parsed
-    fields are cached, not the full API response, to keep memory use low.
-    """
     r = get_session().get(
         f"https://api.nb.no/catalog/v1/items/{urn}?fields=metadata",
         timeout=REQUEST_TIMEOUT,
@@ -66,7 +56,6 @@ def fetch_metadata(urn: str) -> dict | None:
 
 
 def parse_metadata(nb_metadata: dict) -> dict:
-    """Pick out the delivery fields from nb.no/items metadata"""
     return {
         "title": nb_metadata.get("title"),
         "year": (nb_metadata.get("originInfo") or {}).get("issued"),

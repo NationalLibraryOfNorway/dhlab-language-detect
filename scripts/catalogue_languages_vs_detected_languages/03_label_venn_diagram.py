@@ -1,7 +1,6 @@
 import itertools
 import json
 import logging
-import sys
 from argparse import ArgumentParser
 from pathlib import Path
 
@@ -74,12 +73,9 @@ if __name__ == "__main__":
     output_dir = Path("data/catalogue_languages_vs_detected_languages/")
     language_codes_file = output_dir / "language_codes_freqs.jsonl"
 
-    if not language_codes_file.exists():
-        logger.error(
-            "%s does not exist, run the scripts in order of number prefixes",
-            language_codes_file,
-        )
-        sys.exit(1)
+    assert language_codes_file.exists(), (
+        f"{language_codes_file} does not exist, run the scripts in order of number prefixes"
+    )
 
     if args.model_path:
         model_file = str(args.model_path)

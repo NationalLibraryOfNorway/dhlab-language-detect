@@ -21,8 +21,7 @@ obsolete_marc_codes = {
 # https://id.loc.gov/vocabulary/iso639-5.tsv (retrieved 2026-12-16)
 with (files("dhlab_language_detect") / "iso639-5.tsv").open(encoding="utf-8") as f:
     iso639_5_codes = {
-        row["code"]: row["Label (English)"]
-        for row in csv.DictReader(f, delimiter="\t")
+        row["code"]: row["Label (English)"] for row in csv.DictReader(f, delimiter="\t")
     }
 
 scopes = {"I": "individual", "M": "macrolanguage", "S": "special"}
@@ -34,9 +33,7 @@ def describe_language_code(
 ) -> dict[str, str | None]:
     # Variant suffixes, e.g. gielladetect's "rmy-rka", are described by the base code
     if "-" in code:
-        base_code_description = describe_language_code(
-            code.split("-")[0], library_code
-        )
+        base_code_description = describe_language_code(code.split("-")[0], library_code)
         return {
             **base_code_description,
             "code type": f"{base_code_description['code type']} with variant",

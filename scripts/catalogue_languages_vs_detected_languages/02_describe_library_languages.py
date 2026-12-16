@@ -1,5 +1,4 @@
 import logging
-import sys
 from collections import Counter
 from pathlib import Path
 
@@ -16,17 +15,20 @@ from dhlab_language_detect.language_codes import describe_language_code
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 
-def plot_top_languages_pie(langs_df: pd.DataFrame, outfile: Path) -> None:
+
+def plot_top_languages_pie(languages_df: pd.DataFrame, outfile: Path) -> None:
     num_books_column = "number of books with this language tag"
     num_top = 5
-    top = langs_df.head(num_top)
-    sizes = list(top[num_books_column]) + [langs_df[num_books_column][num_top:].sum()]
+    top = languages_df.head(num_top)
+    sizes = list(top[num_books_column]) + [
+        languages_df[num_books_column][num_top:].sum()
+    ]
     total = sum(sizes)
     names = [
         f"{describe_language_code(code, library_code=True)['language name'] or code}"
         f" ({code})"
         for code in top.language
-    ] + [f"Other ({len(langs_df) - num_top} codes)"]
+    ] + [f"Other ({len(languages_df) - num_top} codes)"]
     labels = [f"{name}: {size / total:.1%}" for name, size in zip(names, sizes)]
 
     fig, ax = plt.subplots(figsize=(9, 5))
@@ -36,34 +38,35 @@ def plot_top_languages_pie(langs_df: pd.DataFrame, outfile: Path) -> None:
         wedgeprops={"alpha": pastel_alpha},
     )
     # Legend outside the pie, so it doesn't cover the slices
-    ax.legend(
-        wedges, labels, loc="center left", bbox_to_anchor=(1, 0.5), frameon=False
-    )
+    ax.legend(wedges, labels, loc="center left", bbox_to_anchor=(1, 0.5), frameon=False)
     ax.set_title("Language codes in the library metadata")
     fig.tight_layout()
     fig.savefig(outfile)
     plt.close(fig)
 
 
-def format_codes(langs_df: pd.DataFrame) -> str:
+def format_codes(languages_df: pd.DataFrame) -> str:
     num_books_column = "number of books with this language tag"
     return ", ".join(
         f"{row.language} ({row['language name']}, {row[num_books_column]} books)"
-        for _, row in langs_df.fillna({"language name": "-"}).iterrows()
+        for _, row in languages_df.fillna({"language name": "-"}).iterrows()
     )
 
 
-def log_language_code_summary(langs_df: pd.DataFrame) -> None:
+def log_language_code_summary(languages_df: pd.DataFrame) -> None:
     num_books_column = "number of books with this language tag"
     descriptions = pd.DataFrame(
-        [describe_language_code(code, library_code=True) for code in langs_df.language],
-        index=langs_df.index,
+        [
+            describe_language_code(code, library_code=True)
+            for code in languages_df.language
+        ],
+        index=languages_df.index,
     )
-    langs_df = langs_df.join(descriptions)
-    logger.info("%d distinct language codes", len(langs_df))
+    languages_df = languages_df.join(descriptions)
+    logger.info("%d distinct language codes", len(languages_df))
 
     for column in ["code type", "scope"]:
-        summary = langs_df.fillna({column: "none"}).groupby(column)
+        summary = languages_df.fillna({column: "none"}).groupby(column)
         for value, group in summary:
             logger.info(
                 "%s %s: %d codes, %d language tags",
@@ -73,13 +76,13 @@ def log_language_code_summary(langs_df: pd.DataFrame) -> None:
                 group[num_books_column].sum(),
             )
 
-    logger.info("Top 10 language codes: %s", format_codes(langs_df.head(10)))
+    logger.info("Top 10 language codes: %s", format_codes(languages_df.head(10)))
 
     for scope in ["special", "macrolanguage"]:
         logger.info(
             "Codes with scope %s: %s",
             scope,
-            format_codes(langs_df[langs_df.scope == scope]),
+            format_codes(languages_df[languages_df.scope == scope]),
         )
 
     code_types = ["obsolete MARC", "retired ISO 639-3", "ISO 639-5", "not found"]
@@ -87,10 +90,10 @@ def log_language_code_summary(langs_df: pd.DataFrame) -> None:
         logger.info(
             "Codes of type %s: %s",
             code_type,
-            format_codes(langs_df[langs_df["code type"] == code_type]),
+            format_codes(languages_df[languages_df["code type"] == code_type]),
         )
 
-    changed = langs_df[langs_df.language != langs_df["ISO 639-3 code"]]
+    changed = languages_df[languages_df.language != languages_df["ISO 639-3 code"]]
     logger.info(
         "%d codes (%d language tags) change when mapped to ISO 639-3",
         len(changed),
@@ -106,12 +109,9 @@ if __name__ == "__main__":
     figures_dir = Path("data/figures/")
     figures_dir.mkdir(exist_ok=True)
 
-    if not metadata_file.exists():
-        logger.error(
-            "%s does not exist, run the scripts in order of number prefixes",
-            metadata_file,
-        )
-        sys.exit(1)
+    assert metadata_file.exists(), (
+        f"{metadata_file} does not exist, run the scripts in order of number prefixes"
+    )
 
     df = pd.read_json(
         metadata_file,
@@ -123,7 +123,6 @@ if __name__ == "__main__":
     logger.info(
         "%d of %d books have no metadata (dropping)", len(liblangs_nan), len(df)
     )
-    # Filter out rows with no metadata
     df = df[~df.library_languages.isna()]
 
     lens = df.library_languages.apply(len)
@@ -131,10 +130,10 @@ if __name__ == "__main__":
     lens_df = pd.DataFrame(
         [
             {
-                "number of languages": num_langs,
+                "number of languages": num_languages,
                 "number of books with this many languages": num_books,
             }
-            for num_langs, num_books in c.items()
+            for num_languages, num_books in c.items()
         ]
     )
     lens_df = lens_df.sort_values("number of languages")
@@ -143,9 +142,13 @@ if __name__ == "__main__":
     )
     logger.info("Wrote %s", output_dir / "num_languages.jsonl")
 
-    all_langs = [lang for lang_list in df.library_languages for lang in set(lang_list)]
-    c = Counter(all_langs)
-    langs_df = pd.DataFrame(
+    all_languages = [
+        language
+        for language_list in df.library_languages
+        for language in set(language_list)
+    ]
+    c = Counter(all_languages)
+    languages_df = pd.DataFrame(
         [
             {
                 "language": language,
@@ -159,7 +162,7 @@ if __name__ == "__main__":
         ascending=[False, True],
     )
 
-    langs_df.to_json(
+    languages_df.to_json(
         output_dir / "language_codes_freqs.jsonl",
         orient="records",
         index=False,
@@ -168,8 +171,8 @@ if __name__ == "__main__":
     )
     logger.info("Wrote %s", output_dir / "language_codes_freqs.jsonl")
 
-    log_language_code_summary(langs_df)
+    log_language_code_summary(languages_df)
 
     pie_file = figures_dir / "library_language_codes_pie.png"
-    plot_top_languages_pie(langs_df, pie_file)
+    plot_top_languages_pie(languages_df, pie_file)
     logger.info("Wrote %s", pie_file)

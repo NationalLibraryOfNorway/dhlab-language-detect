@@ -5,7 +5,6 @@ from plotly.basedatatypes import BaseTraceType
 def figure_with_dropdown(
     traces: dict[str, BaseTraceType], titles: dict[str, str]
 ) -> go.Figure:
-    # One trace per variant, the dropdown chooses which one is visible
     fig = go.Figure(list(traces.values()))
     buttons = [
         {
