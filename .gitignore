@@ -11,5 +11,3 @@ data/db_langs
 
 library_metadata.jsonl
 data/language_statistics_*.jsonl
-data/catalogue_languages_vs_detected_languages/*_top_7_languages.jsonl
-data/catalogue_languages_vs_detected_languages/*_scores.jsonl

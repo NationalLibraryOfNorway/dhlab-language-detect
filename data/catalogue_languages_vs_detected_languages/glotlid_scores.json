@@ -1,0 +1,49 @@
+{
+    "number of books": 109340,
+    "number of agreements": 97134,
+    "accuracy": 0.8883665630144504,
+    "sami languages": {
+        "sme": {
+            "precision": 0.7678571428571429,
+            "recall": 0.9591078066914498,
+            "f1": 0.8528925619834711,
+            "number of books in library": 1345,
+            "number of books predicted": 1680
+        },
+        "sma": {
+            "precision": 0.971830985915493,
+            "recall": 0.9139072847682119,
+            "f1": 0.9419795221843004,
+            "number of books in library": 151,
+            "number of books predicted": 142
+        },
+        "smj": {
+            "precision": 0.9508196721311475,
+            "recall": 0.9206349206349206,
+            "f1": 0.9354838709677419,
+            "number of books in library": 126,
+            "number of books predicted": 122
+        },
+        "smi": {
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "number of books in library": 1,
+            "number of books predicted": 0
+        },
+        "sms": {
+            "precision": 0.7777777777777778,
+            "recall": 1.0,
+            "f1": 0.875,
+            "number of books in library": 7,
+            "number of books predicted": 9
+        },
+        "smn": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571,
+            "number of books in library": 3,
+            "number of books predicted": 4
+        }
+    }
+}
