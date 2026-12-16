@@ -1,9 +1,12 @@
 import logging
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 import pandas as pd
 from tqdm import tqdm
+
+from dhlab_language_detect.language_codes import to_iso639_3
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
@@ -14,6 +17,14 @@ def get_top_n_langs(predicted_lang_dict: dict[str, float], n: int) -> list[str]:
         *sorted(predicted_lang_dict.items(), key=(lambda tup: tup[1]), reverse=True)
     )
     return langs[:n]
+
+
+def map_language_statistics(language_statistics: dict[str, float]) -> dict[str, float]:
+    # Codes that map to the same ISO 639-3 code get their shares summed
+    mapped = defaultdict(float)
+    for lang, share in language_statistics.items():
+        mapped[to_iso639_3(lang)] += share
+    return dict(mapped)
 
 
 if __name__ == "__main__":
@@ -49,6 +60,10 @@ if __name__ == "__main__":
     df = df[~df.library_languages.isna()]
     df = df[df.library_languages.apply(len) > 0]
 
+    df["library_languages"] = df.library_languages.apply(
+        lambda langs: sorted({to_iso639_3(lang, library_code=True) for lang in langs})
+    )
+
     language_detection_models = ["gielladetect", "glotlid"]
 
     for model in language_detection_models:
@@ -63,6 +78,9 @@ if __name__ == "__main__":
         )
 
         detect_df = df.merge(detect_df, on="dhlabid")
+
+        for column in ["language_statistics_tokens", "language_statistics_paragraphs"]:
+            detect_df[column] = detect_df[column].apply(map_language_statistics)
 
         top_n_paragraphs = []
         top_n_tokens = []

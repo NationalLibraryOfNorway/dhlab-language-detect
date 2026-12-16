@@ -1,10 +1,10 @@
 {
-    "prec_@_1_tokens_mean": 0.8949555023563891,
-    "prec_@_1_paragraphs_mean": 0.8974407145387596,
-    "prec_@_2_tokens_mean": 0.878424547240502,
-    "prec_@_2_paragraphs_mean": 0.8777898251226504,
-    "prec_@_3_tokens_mean": 0.8853572872719202,
-    "prec_@_3_paragraphs_mean": 0.883826171127166,
-    "prec_@_4_tokens_mean": 0.8997103269601684,
-    "prec_@_4_paragraphs_mean": 0.9002242774276893
+    "prec_@_1_tokens_mean": 0.9044562055157754,
+    "prec_@_1_paragraphs_mean": 0.9069441015125979,
+    "prec_@_2_tokens_mean": 0.8875750126139279,
+    "prec_@_2_paragraphs_mean": 0.8868946656503955,
+    "prec_@_3_tokens_mean": 0.8947810544170217,
+    "prec_@_3_paragraphs_mean": 0.893165845419444,
+    "prec_@_4_tokens_mean": 0.9099153077619493,
+    "prec_@_4_paragraphs_mean": 0.9105408601804239
 }
