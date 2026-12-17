@@ -1,14 +1,14 @@
 {
-    "number of books": 150693,
-    "number of agreements": 134229,
-    "accuracy": 0.8907447592124386,
+    "number of books": 153046,
+    "number of agreements": 134232,
+    "accuracy": 0.8770696391934452,
     "sami languages": {
         "sme": {
-            "precision": 0.7452339688041595,
+            "precision": 0.7392550143266475,
             "recall": 0.9591078066914498,
-            "f1": 0.8387516254876463,
+            "f1": 0.8349514563106796,
             "number of books in library": 1345,
-            "number of books predicted": 1731
+            "number of books predicted": 1745
         },
         "sma": {
             "precision": 0.971830985915493,

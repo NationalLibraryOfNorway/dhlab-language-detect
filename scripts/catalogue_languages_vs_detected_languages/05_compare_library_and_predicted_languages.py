@@ -62,17 +62,6 @@ if __name__ == "__main__":
     )
     df["library_language"] = df.library_languages.str[0]
 
-    # Special codes (mul, und, zxx and mis) are not languages
-    num_books = len(df)
-    df = df[
-        df.library_language.apply(
-            lambda language: describe_language_code(language)["scope"]
-        )
-        != "special"
-    ]
-    logger.info(
-        "Dropped %d books with a special library language code", num_books - len(df)
-    )
     logger.info("%d single-language books left", len(df))
 
     for model in language_detection_models:

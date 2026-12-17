@@ -14,6 +14,7 @@
 {"library language code":"sma","predicted language code":"nno","number of books":4}
 {"library language code":"sme","predicted language code":"koi","number of books":4}
 {"library language code":"sme","predicted language code":"sma","number of books":4}
+{"library language code":"und","predicted language code":"sme","number of books":4}
 {"library language code":"nno","predicted language code":"smj","number of books":3}
 {"library language code":"nno","predicted language code":"sms","number of books":3}
 {"library language code":"smj","predicted language code":"nob","number of books":3}
@@ -22,6 +23,7 @@
 {"library language code":"sma","predicted language code":"smj","number of books":2}
 {"library language code":"sme","predicted language code":"deu","number of books":2}
 {"library language code":"sme","predicted language code":"est","number of books":2}
+{"library language code":"zxx","predicted language code":"sms","number of books":2}
 {"library language code":"ara","predicted language code":"smj","number of books":1}
 {"library language code":"ckb","predicted language code":"smj","number of books":1}
 {"library language code":"eng","predicted language code":"smn","number of books":1}
@@ -30,6 +32,7 @@
 {"library language code":"fkv","predicted language code":"sme","number of books":1}
 {"library language code":"lat","predicted language code":"sme","number of books":1}
 {"library language code":"lat","predicted language code":"smn","number of books":1}
+{"library language code":"mul","predicted language code":"sme","number of books":1}
 {"library language code":"nno","predicted language code":"sma","number of books":1}
 {"library language code":"nno","predicted language code":"smn","number of books":1}
 {"library language code":"pus","predicted language code":"smj","number of books":1}
@@ -41,3 +44,7 @@
 {"library language code":"sme","predicted language code":"vep","number of books":1}
 {"library language code":"smi","predicted language code":"nno","number of books":1}
 {"library language code":"sms","predicted language code":"eng","number of books":1}
+{"library language code":"und","predicted language code":"smj","number of books":1}
+{"library language code":"zxx","predicted language code":"sme","number of books":1}
+{"library language code":"zxx","predicted language code":"smj","number of books":1}
+{"library language code":"zxx","predicted language code":"smn","number of books":1}
