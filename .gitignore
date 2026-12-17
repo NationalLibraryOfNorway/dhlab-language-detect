@@ -10,4 +10,6 @@ data/db_langs
 *.egg-info
 
 library_metadata.jsonl
+library_metadata_single_language.jsonl
+
 data/language_statistics_*.jsonl

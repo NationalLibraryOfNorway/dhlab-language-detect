@@ -27,7 +27,7 @@ def majority_language(language_statistics_tokens: dict[str, float]) -> str:
 
 
 if __name__ == "__main__":
-    metadata_file = Path("data/library_metadata.jsonl")
+    metadata_file = Path("data/library_metadata_single_language.jsonl")
     data_dir = Path("data/catalogue_languages_vs_detected_languages")
 
     assert metadata_file.exists(), (
@@ -35,34 +35,6 @@ if __name__ == "__main__":
     )
 
     df = pd.read_json(metadata_file, lines=True, orient="records")
-    logger.info("%d books in %s", len(df), metadata_file)
-
-    num_books = len(df)
-    df = df[
-        df.library_languages.apply(
-            lambda languages: isinstance(languages, list) and len(languages) > 0
-        )
-    ]
-    logger.info("Dropped %d books without library language codes", num_books - len(df))
-
-    df["library_languages"] = df.library_languages.apply(
-        lambda languages: sorted(
-            {
-                describe_language_code(language, library_code=True)["ISO 639-3 code"]
-                for language in languages
-            }
-        )
-    )
-
-    num_books = len(df)
-    df = df[df.library_languages.apply(len) == 1]
-    logger.info(
-        "Dropped %d books with more than one library language code",
-        num_books - len(df),
-    )
-    df["library_language"] = df.library_languages.str[0]
-
-    logger.info("%d single-language books left", len(df))
 
     for model in language_detection_models:
         detect_file = Path(f"data/language_statistics_{model}.jsonl")
@@ -86,11 +58,11 @@ if __name__ == "__main__":
         model_df["predicted_language"] = model_df.language_statistics_tokens.apply(
             majority_language
         )
-        agrees = model_df.library_language == model_df.predicted_language
+        agrees = model_df["library language code"] == model_df.predicted_language
 
         # nan (written as null) when a language is never in the library or never predicted
         precision, recall, f1, support = precision_recall_fscore_support(
-            model_df.library_language,
+            model_df["library language code"],
             model_df.predicted_language,
             labels=sami_language_codes,
             average=None,
@@ -123,7 +95,7 @@ if __name__ == "__main__":
             )
         logger.info("Wrote %s", scores_file)
 
-        is_sami = model_df.library_language.isin(
+        is_sami = model_df["library language code"].isin(
             library_sami_language_codes
         ) | model_df.predicted_language.isin(sami_language_codes)
         logger.info(
@@ -134,15 +106,10 @@ if __name__ == "__main__":
         )
         disagreement_df = (
             model_df[is_sami & ~agrees]
-            .groupby(["library_language", "predicted_language"])
+            .groupby(["library language code", "predicted_language"])
             .size()
             .reset_index(name="number of books")
-            .rename(
-                columns={
-                    "library_language": "library language code",
-                    "predicted_language": "predicted language code",
-                }
-            )
+            .rename(columns={"predicted_language": "predicted language code"})
             .sort_values(
                 ["number of books", "library language code", "predicted language code"],
                 ascending=[False, True, True],
