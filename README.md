@@ -38,7 +38,7 @@ Skriptet `scripts/02_language_statistics_per_text.py` lager språkstatistikk per
 Skriptene og notebookene som ble brukt til å lage leveransen i [data/sámi_language_statistics/](data/sámi_language_statistics) ligger i [scripts/delivery_to_uit/](scripts/delivery_to_uit), med egen README.
 
 ## Bibliotekets språkmetadata vs. detekterte språk
-Skriptene i `scripts/catalogue_languages_vs_detected_languages/` sammenligner språkkodene i bibliotekets metadata med språkene som er detektert av modellene. De har sin egen nummerering, men forutsetter at `scripts/02_language_statistics_per_text.py` har kjørt.
+Skriptene i `scripts/03_catalogue_languages_vs_detected_languages/` sammenligner språkkodene i bibliotekets metadata med språkene som er detektert av modellene. De har sin egen nummerering, men forutsetter at `scripts/02_language_statistics_per_text.py` har kjørt.
 
 Bibliotekets metadata og modellene bruker forskjellige kodesystemer (f.eks. `ger` i metadata og `deu` fra modellene). Derfor mappes alle språkkoder til ISO 639-3 med `describe_language_code` i `src/dhlab_language_detect/language_codes.py` før de sammenlignes.
 
