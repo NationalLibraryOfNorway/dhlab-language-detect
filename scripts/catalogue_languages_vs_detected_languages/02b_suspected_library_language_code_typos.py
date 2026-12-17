@@ -17,8 +17,8 @@ possibly_meant = {
     "nbo": "nob",
     "sve": "swe",
     "cro": "hrv",
-    # "nen" is Nengone (New Caledonia), but the book is about Nenets women,
-    # and the ISO 639-3 code for Nenets is "yrk"
+    # "nen" is Nengone (New Caledonia), but the 1 book with this code is about
+    #  Nenets women, and the ISO 639-3 code for Nenets is "yrk"
     "nen": "yrk",
     "lag": None,
     "tan": None,

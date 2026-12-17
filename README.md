@@ -8,12 +8,12 @@ I analysen tar vi utgangspunkt i samiske språk.
 Vi bruker python og pdm. 
 Innstaller avhengigheter med `pdm install` 
 
-## Kodeoversikt
-Skriptene ligger i `scripts/`, og gjenbrukte funksjoner ligger i pakken `src/dhlab_language_detect/`.
-Skriptene er nummerert etter kjørerekkefølge: et skript som bruker utdata fra et annet skript har et høyere nummer enn det. Skript med samme nummer er uavhengige av hverandre.
-Kjør alle skriptene fra rota av repoet, f.eks. `pdm run scripts/02_language_statistics_per_text.py`. Stiene til data er relative til rota (`data/`).
+# Kodeoversikt
+Skriptene ligger i `scripts/`, og gjenbrukte funksjoner ligger i pakken `src/dhlab_language_detect/`.  
+Skriptene er nummerert etter kjørerekkefølge.  
+Kjør alle skriptene fra rota av repoet, f.eks. `pdm run scripts/02_language_statistics_per_text.py` (stiene til data er relative til rota (`data/`)).  
 
-# Språkdeteksjon
+## Språkdeteksjon
 Bruk `scripts/01_detect.py` for å detektere språket i hvert avsnitt i en databasefil fra dhlab.
 Vi bruker både gielladetect og glotlid.
 
@@ -29,8 +29,6 @@ mkdir models
 pdm run hf download cis-lmu/glotlid model_v3.bin --local-dir ./models
 ```
 
-# Analyse
-
 ## Språkstatistikk per tekst
 Skriptet `scripts/02_language_statistics_per_text.py` lager språkstatistikk per bok for hver modell, for avsnitt på mellom 10 og 600 tokens. Bare bøker der modellen har detektert minst ett avsnitt på et av de samiske språkene i modellens vokabular (`model_sami_language_codes` i `src/dhlab_language_detect/language_codes.py`) er med. Utfilene er `data/language_statistics_gielladetect.jsonl` og `data/language_statistics_glotlid.jsonl`.
 
@@ -42,7 +40,7 @@ Skriptene i `scripts/catalogue_languages_vs_detected_languages/` sammenligner sp
 
 Bibliotekets metadata og modellene bruker forskjellige kodesystemer (f.eks. `ger` i metadata og `deu` fra modellene). Derfor mappes alle språkkoder til ISO 639-3 med `describe_language_code` i `src/dhlab_language_detect/language_codes.py` før de sammenlignes.
 
-- `01_get_library_metadata.py` henter metadata (inkludert språkkoder) fra Nettbibliotekets API for alle bøkene i utdataene fra `scripts/01_detect.py` (`data/db_langs/*.csv`), og skriver til `data/library_metadata.jsonl`.
+- `01_get_library_metadata.py` henter språk, årstall og tittel fra Nettbibliotekets API for alle bøkene (leser fra `data/db_langs/*.csv`, uttdata fra `scripts/01_detect.py`), og skriver til `data/library_metadata.jsonl`.
 - `02_describe_library_languages.py` teller hvor mange språkkoder bøkene har og hvor ofte hver språkkode forekommer. Skriver `num_languages.jsonl` og `language_codes_freqs.jsonl`, logger en oppsummering av kodetyper og scope (f.eks. hvilke koder som er makrospråk eller spesialkoder som `mul` og `und`), og lager et kakediagram av de vanligste språkkodene.
 - `03_label_venn_diagram.py` sammenligner hvilke språkkoder som finnes i glotlid-modellen, gielladetect-modellen og bibliotekets metadata, i et Venn-diagram før og etter mapping til ISO 639-3. Skriver kodene i hver del av diagrammet (unntatt de som bare finnes i glotlid) til `language_label_sources_venn_codes.json`.
 - `04_use_marc_to_find_translated_books_langcode.py` er foreløpig tomt.
