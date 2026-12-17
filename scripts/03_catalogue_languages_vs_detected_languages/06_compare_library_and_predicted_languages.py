@@ -1,14 +1,13 @@
 import json
 import logging
-from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.metrics import precision_recall_fscore_support
 
+from dhlab_language_detect.label_sources import majority_language
 from dhlab_language_detect.language_codes import (
-    describe_language_code,
     library_sami_language_codes,
     model_sami_language_codes,
 )
@@ -16,14 +15,6 @@ from dhlab_language_detect.models import language_detection_models
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
-
-
-def majority_language(language_statistics_tokens: dict[str, float]) -> str:
-    # Codes that map to the same ISO 639-3 code get their shares summed
-    mapped = defaultdict(float)
-    for language, share in language_statistics_tokens.items():
-        mapped[describe_language_code(language)["ISO 639-3 code"]] += share
-    return max(mapped, key=mapped.get)
 
 
 if __name__ == "__main__":
