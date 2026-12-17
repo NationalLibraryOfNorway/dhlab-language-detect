@@ -5,7 +5,7 @@ from typing import TextIO
 import pandas as pd
 from tqdm import tqdm
 
-from dhlab_language_detect.language_codes import sami_language_codes
+from dhlab_language_detect.language_codes import model_sami_language_codes
 
 
 def language_percentages_tokens(df: pd.DataFrame, lang_column: str) -> dict[str, float]:
@@ -25,7 +25,9 @@ def language_percentages_paragraphs(
     return languages.to_dict()["dhlabid"]
 
 
-def statistics_per_text(df: pd.DataFrame, lang_column: str) -> pd.DataFrame:
+def statistics_per_text(
+    df: pd.DataFrame, lang_column: str, sami_language_codes: list[str]
+) -> pd.DataFrame:
     """Make one row of language statistics per text, using the given lang column"""
 
     # filter out texts with no Sámi language paragraphs
@@ -58,8 +60,10 @@ def count_detected_languages(
     df = df[(df.tokens_para_text >= 10) & (df.tokens_para_text <= 600)]
 
     return (
-        statistics_per_text(df, glotlid_column),
-        statistics_per_text(df, gielladetect_column),
+        statistics_per_text(df, glotlid_column, model_sami_language_codes["glotlid"]),
+        statistics_per_text(
+            df, gielladetect_column, model_sami_language_codes["gielladetect"]
+        ),
     )
 
 

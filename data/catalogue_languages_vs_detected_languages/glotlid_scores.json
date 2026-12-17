@@ -24,13 +24,6 @@
             "number of books in library": 126,
             "number of books predicted": 121
         },
-        "smi": {
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "number of books in library": 1,
-            "number of books predicted": 0
-        },
         "sms": {
             "precision": 0.7777777777777778,
             "recall": 1.0,
@@ -44,6 +37,13 @@
             "f1": 0.8571428571428571,
             "number of books in library": 3,
             "number of books predicted": 4
+        },
+        "sju": {
+            "precision": null,
+            "recall": null,
+            "f1": null,
+            "number of books in library": 0,
+            "number of books predicted": 0
         }
     }
 }

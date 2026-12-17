@@ -9,7 +9,8 @@ from sklearn.metrics import precision_recall_fscore_support
 
 from dhlab_language_detect.language_codes import (
     describe_language_code,
-    sami_language_codes,
+    library_sami_language_codes,
+    model_sami_language_codes,
 )
 from dhlab_language_detect.models import language_detection_models
 
@@ -82,6 +83,8 @@ if __name__ == "__main__":
         detect_df = pd.read_json(detect_file, lines=True, orient="records")
 
         model_df = df.merge(detect_df, on="dhlabid")
+        # Scores only for the Sámi languages the model can predict
+        sami_language_codes = model_sami_language_codes[model]
 
         # The statistics files only have books where the model found a Sámi paragraph
         logger.info(
@@ -132,7 +135,7 @@ if __name__ == "__main__":
         logger.info("Wrote %s", scores_file)
 
         is_sami = model_df.library_language.isin(
-            sami_language_codes
+            library_sami_language_codes
         ) | model_df.predicted_language.isin(sami_language_codes)
         logger.info(
             "%s: %d books with Sámi library code or Sámi majority language, %d of them disagree",

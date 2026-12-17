@@ -4,7 +4,34 @@ from importlib.resources import files
 
 from iso639 import Language, LanguageNotFoundError
 
-sami_language_codes = ["sme", "sma", "smj", "smi", "sms", "smn"]
+# All Sámi languages in ISO 639-3, and the ISO 639-5 group code "smi". For library
+# codes after mapping with describe_language_code(code, library_code=True), so the
+# obsolete MARC code "lap" is included as "smi"
+library_sami_language_codes = [
+    "sme",
+    "sma",
+    "smj",
+    "smi",
+    "sms",
+    "smn",
+    "sju",
+    "sje",
+    "sjd",
+    "sjt",
+    "sjk",
+    "sia",
+]
+
+# The Sámi languages in each model's vocabulary. Keys are the model names in
+# language_detection_models (models.py)
+# Sources: gielladetect Classifier().langs; glotlid model_v3.bin and model_v4.bin
+# labels; heliport 1.0.1 confidenceThresholds file (one line per language)
+model_sami_language_codes = {
+    "gielladetect": ["sme", "sma", "smj", "sms", "smn"],
+    "glotlid": ["sme", "sma", "smj", "sms", "smn", "sju"],
+    "glotlid_v4": ["sme", "sma", "smj", "sms", "smn", "sju", "sjd"],
+    "heliport": ["sme", "sma", "smj", "sms", "smn", "sju", "sjd", "sjk"],
+}
 
 # Discontinued MARC language codes that are still used in the library metadata.
 # Only for library codes: some of them are also valid (but unrelated) ISO 639-3

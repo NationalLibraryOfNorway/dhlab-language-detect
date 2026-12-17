@@ -31,6 +31,9 @@ pdm run hf download cis-lmu/glotlid model_v3.bin --local-dir ./models
 
 # Analyse
 
+## Språkstatistikk per tekst
+Skriptet `scripts/02_language_statistics_per_text.py` lager språkstatistikk per bok for hver modell, for avsnitt på mellom 10 og 600 tokens. Bare bøker der modellen har detektert minst ett avsnitt på et av de samiske språkene i modellens vokabular (`model_sami_language_codes` i `src/dhlab_language_detect/language_codes.py`) er med. Utfilene er `data/language_statistics_gielladetect.jsonl` og `data/language_statistics_glotlid.jsonl`.
+
 ## Leveranse til UiT
 Skriptene og notebookene som ble brukt til å lage leveransen i [data/sámi_language_statistics/](data/sámi_language_statistics) ligger i [scripts/delivery_to_uit/](scripts/delivery_to_uit), med egen README.
 
