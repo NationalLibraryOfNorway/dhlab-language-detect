@@ -17,7 +17,7 @@ def get_metadata_for_dhlabid(dhlabid: str) -> dict:
     if urn is not None:
         metadata = fetch_metadata(urn)
         if metadata is not None:
-            return {**metadata, "dhlabid": dhlabid}
+            return {**metadata, "dhlabid": dhlabid, "urn": urn}
     return {"dhlabid": dhlabid}
 
 
