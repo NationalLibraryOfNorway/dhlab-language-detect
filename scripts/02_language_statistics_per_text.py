@@ -5,6 +5,8 @@ from typing import TextIO
 import pandas as pd
 from tqdm import tqdm
 
+from dhlab_language_detect.language_codes import model_sami_language_codes
+
 
 def language_percentages_tokens(df: pd.DataFrame, lang_column: str) -> dict[str, float]:
     """Make a dict of {langcode: % of tokens in this language} (after filter)"""
@@ -23,10 +25,9 @@ def language_percentages_paragraphs(
     return languages.to_dict()["dhlabid"]
 
 
-sami_language_codes = ["sme", "sma", "smj", "smi", "sms", "smn"]
-
-
-def statistics_per_text(df: pd.DataFrame, lang_column: str) -> pd.DataFrame:
+def statistics_per_text(
+    df: pd.DataFrame, lang_column: str, sami_language_codes: list[str]
+) -> pd.DataFrame:
     """Make one row of language statistics per text, using the given lang column"""
 
     # filter out texts with no Sámi language paragraphs
@@ -55,12 +56,14 @@ def count_detected_languages(
     (glotlid, gielladetect)"""
     df = pd.read_csv(csv_file)
 
-    # filter out too short and too long paragraphs (see notebooks/plot_agreement.ipynb)
+    # filter out too short and too long paragraphs (see scripts/delivery_to_uit/notebooks/plot_agreement.ipynb)
     df = df[(df.tokens_para_text >= 10) & (df.tokens_para_text <= 600)]
 
     return (
-        statistics_per_text(df, glotlid_column),
-        statistics_per_text(df, gielladetect_column),
+        statistics_per_text(df, glotlid_column, model_sami_language_codes["glotlid"]),
+        statistics_per_text(
+            df, gielladetect_column, model_sami_language_codes["gielladetect"]
+        ),
     )
 
 
@@ -103,7 +106,7 @@ if __name__ == "__main__":
     # juster avhengig av datamaskin
     max_workers = 8
 
-    data_dir = Path(__file__).parent / "data"
+    data_dir = Path("data")
 
     csvs = list((data_dir / "db_langs/").glob("*.csv"))
 

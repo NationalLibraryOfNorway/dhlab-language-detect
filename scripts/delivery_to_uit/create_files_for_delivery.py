@@ -6,11 +6,10 @@ import threading
 from pathlib import Path
 
 import requests
+from language_statistics_per_text import sami_language_codes
 from requests.adapters import HTTPAdapter
 from tqdm import tqdm
 from urllib3.util import Retry
-
-from language_statistics_per_text import sami_language_codes
 
 columns_for_delivery = (
     [

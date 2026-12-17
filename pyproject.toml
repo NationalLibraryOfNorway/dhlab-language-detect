@@ -16,6 +16,9 @@ dependencies = [
     "matplotlib>=3.11.2",
     "notebook>=7.6.3",
     "plotly>=7.1.0",
+    "python-iso639>=2026.11.7",
+    "matplotlib-venn>=1.1.2",
+    "scikit-learn>=1.10.0",
 ]
 requires-python = "==3.12.*"
 readme = "README.md"
@@ -23,4 +26,7 @@ license = { text = "MIT" }
 
 
 [tool.pdm]
-distribution = false
+distribution = true
+
+[tool.setuptools.package-data]
+dhlab_language_detect = ["*.tsv"]
