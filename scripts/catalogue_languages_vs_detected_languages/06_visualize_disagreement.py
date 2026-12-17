@@ -8,9 +8,9 @@ from dhlab_language_detect.interactive import figure_with_dropdown
 from dhlab_language_detect.models import language_detection_models
 
 
-def make_sankey(top_pairs_df: pd.DataFrame) -> go.Sankey:
-    library_codes = sorted(set(top_pairs_df["library language code"]))
-    predicted_codes = sorted(set(top_pairs_df["predicted language code"]))
+def make_sankey(pairs_df: pd.DataFrame) -> go.Sankey:
+    library_codes = sorted(set(pairs_df["library language code"]))
+    predicted_codes = sorted(set(pairs_df["predicted language code"]))
     return go.Sankey(
         node={
             "label": library_codes + predicted_codes,
@@ -21,14 +21,13 @@ def make_sankey(top_pairs_df: pd.DataFrame) -> go.Sankey:
         link={
             # Library codes are the first nodes, predicted codes come after them
             "source": [
-                library_codes.index(lib)
-                for lib in top_pairs_df["library language code"]
+                library_codes.index(lib) for lib in pairs_df["library language code"]
             ],
             "target": [
                 len(library_codes) + predicted_codes.index(pred)
-                for pred in top_pairs_df["predicted language code"]
+                for pred in pairs_df["predicted language code"]
             ],
-            "value": top_pairs_df["number of books"],
+            "value": pairs_df["number of books"],
             "color": rgba(other_color, 0.5),
         },
     )
@@ -36,7 +35,6 @@ def make_sankey(top_pairs_df: pd.DataFrame) -> go.Sankey:
 
 if __name__ == "__main__":
     data_dir = Path("data/catalogue_languages_vs_detected_languages")
-    num_pairs = 25
 
     sankeys = {}
     titles = {}
@@ -47,10 +45,9 @@ if __name__ == "__main__":
         )
         disagreement_df = pd.read_json(disagreement_file, lines=True, orient="records")
 
-        sankeys[model] = make_sankey(disagreement_df.head(num_pairs))
+        sankeys[model] = make_sankey(disagreement_df)
         titles[model] = (
-            f"{model}: top {num_pairs} disagreements involving Sámi<br>"
-            "left: library code, right: predicted code"
+            f"{model} and library disagreement (left: library code, right: predicted code)"
         )
 
     fig = figure_with_dropdown(sankeys, titles)
