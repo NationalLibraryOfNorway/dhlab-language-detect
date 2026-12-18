@@ -1,6 +1,5 @@
 import json
 import logging
-from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -19,11 +18,7 @@ logging.basicConfig(level=logging.INFO)
 
 
 def majority_language(language_statistics_tokens: dict[str, float]) -> str:
-    # Codes that map to the same ISO 639-3 code get their shares summed
-    mapped = defaultdict(float)
-    for language, share in language_statistics_tokens.items():
-        mapped[describe_language_code(language)["ISO 639-3 code"]] += share
-    return max(mapped, key=mapped.get)
+    return max(language_statistics_tokens, key=language_statistics_tokens.get)
 
 
 if __name__ == "__main__":
