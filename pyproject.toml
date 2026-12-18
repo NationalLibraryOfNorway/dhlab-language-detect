@@ -8,7 +8,6 @@ authors = [
 
 dependencies = [
     "gielladetect>=1.0.4",
-    "fasttext>=0.9.3",
     "huggingface-hub>=2.2.0",
     "numpy==1.26.4",
     "pandas>=3.0.6",
@@ -16,6 +15,8 @@ dependencies = [
     "matplotlib>=3.11.2",
     "notebook>=7.6.3",
     "plotly>=7.1.0",
+    "heliport>=1.0.1",
+    "fasttext-turbo>=0.1.2",
 ]
 requires-python = "==3.12.*"
 readme = "README.md"
