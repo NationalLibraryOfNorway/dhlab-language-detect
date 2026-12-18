@@ -3,9 +3,9 @@
 
 [metadata]
 groups = ["default"]
-strategy = ["cross_platform", "inherit_metadata"]
-lock_version = "4.5.1"
-content_hash = "sha256:43cba31b858b9d32332a16830cd476f44b5677d7c0a7af22daabd5c1cbf7c778"
+strategy = ["inherit_metadata"]
+lock_version = "4.6.0"
+content_hash = "sha256:7729c96e28f5d29adb9e084a795d7e1641cad6623223c0962efe229eb1e4906b"
 
 [[metadata.targets]]
 requires_python = "==3.12.*"
@@ -476,6 +476,18 @@ groups = ["default"]
 files = [
     {file = "h11-0.16.0-py3-none-any.whl", hash = "sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"},
     {file = "h11-0.16.0.tar.gz", hash = "sha256:4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1"},
+]
+
+[[package]]
+name = "heliport"
+version = "1.0.1"
+requires_python = ">=3.11"
+summary = "Fast and accurate language identifier"
+groups = ["default"]
+files = [
+    {file = "heliport-1.0.1-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:a3171c1ca99d8f5578f0490db700be4c79318dfee863f0ee7ea901693ab7d460"},
+    {file = "heliport-1.0.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:fc3e40282dc619884492b0db5d58fbb216919365d835bcdd01d7b39099acc6a5"},
+    {file = "heliport-1.0.1.tar.gz", hash = "sha256:9053fc4ae98f3120935627a415764683482dd1845e7df8df6fdfa0a6a3bd4761"},
 ]
 
 [[package]]
