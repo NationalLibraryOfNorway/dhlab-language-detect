@@ -1,11 +1,12 @@
 import concurrent.futures
+from contextlib import ExitStack
 from pathlib import Path
 from typing import TextIO
 
 import pandas as pd
 from tqdm import tqdm
 
-from dhlab_language_detect.language_codes import model_sami_language_codes
+from dhlab_language_detect.models import language_detection_models
 
 
 def language_percentages_tokens(df: pd.DataFrame, lang_column: str) -> dict[str, float]:
@@ -25,15 +26,8 @@ def language_percentages_paragraphs(
     return languages.to_dict()["dhlabid"]
 
 
-def statistics_per_text(
-    df: pd.DataFrame, lang_column: str, sami_language_codes: list[str]
-) -> pd.DataFrame:
+def statistics_per_text(df: pd.DataFrame, lang_column: str) -> pd.DataFrame:
     """Make one row of language statistics per text, using the given lang column"""
-
-    # filter out texts with no Sámi language paragraphs
-    df = df.groupby(by="dhlabid").filter(
-        lambda df_: df_[lang_column].isin(sami_language_codes).any()
-    )
 
     return pd.DataFrame(
         {
@@ -50,21 +44,16 @@ def statistics_per_text(
 
 
 def count_detected_languages(
-    csv_file: Path, glotlid_column: str, gielladetect_column: str
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Read the csv once and return the statistics dataframes for
-    (glotlid, gielladetect)"""
+    csv_file: Path, models: list[str]
+) -> dict[str, pd.DataFrame]:
+    """Read the csv once and return the statistics dataframe for each model"""
     df = pd.read_csv(csv_file)
 
     # filter out too short and too long paragraphs (see scripts/delivery_to_uit/notebooks/plot_agreement.ipynb)
     df = df[(df.tokens_para_text >= 10) & (df.tokens_para_text <= 600)]
 
-    return (
-        statistics_per_text(df, glotlid_column, model_sami_language_codes["glotlid"]),
-        statistics_per_text(
-            df, gielladetect_column, model_sami_language_codes["gielladetect"]
-        ),
-    )
+    # Books with no paragraphs left after the filter get no statistics
+    return {model: statistics_per_text(df, f"{model}_lang") for model in models}
 
 
 def write_jsonl(df: pd.DataFrame, f: TextIO):
@@ -77,29 +66,27 @@ def write_jsonl(df: pd.DataFrame, f: TextIO):
 def make_language_statistics_across_csvs(
     csvs: list[Path],
     max_workers: int,
-    glotlid_column: str,
-    gielladetect_column: str,
-    glotlid_output_file: Path,
-    gielladetect_output_file: Path,
+    output_files: dict[str, Path],
 ):
     with (
         concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor,
-        glotlid_output_file.open("w", encoding="utf-8") as glotlid_f,
-        gielladetect_output_file.open("w", encoding="utf-8") as gielladetect_f,
+        ExitStack() as stack,
     ):
+        output_fs = {
+            model: stack.enter_context(output_file.open("w", encoding="utf-8"))
+            for model, output_file in output_files.items()
+        }
         futures = [
             executor.submit(
                 count_detected_languages,
                 csv_file=csv_file,
-                glotlid_column=glotlid_column,
-                gielladetect_column=gielladetect_column,
+                models=list(output_files),
             )
             for csv_file in csvs
         ]
         for future in tqdm(concurrent.futures.as_completed(futures), total=len(csvs)):
-            glotlid_df, gielladetect_df = future.result()
-            write_jsonl(glotlid_df, glotlid_f)
-            write_jsonl(gielladetect_df, gielladetect_f)
+            for model, statistics_df in future.result().items():
+                write_jsonl(statistics_df, output_fs[model])
 
 
 if __name__ == "__main__":
@@ -110,13 +97,11 @@ if __name__ == "__main__":
 
     csvs = list((data_dir / "db_langs/").glob("*.csv"))
 
-    glotlid_column = "glotlid_lang"
-    gielladetect_column = "gielladetect_lang"
     make_language_statistics_across_csvs(
         csvs=csvs,
         max_workers=max_workers,
-        glotlid_column=glotlid_column,
-        gielladetect_column=gielladetect_column,
-        glotlid_output_file=data_dir / "language_statistics_glotlid.jsonl",
-        gielladetect_output_file=data_dir / "language_statistics_gielladetect.jsonl",
+        output_files={
+            model: data_dir / f"language_statistics_{model}.jsonl"
+            for model in language_detection_models
+        },
     )

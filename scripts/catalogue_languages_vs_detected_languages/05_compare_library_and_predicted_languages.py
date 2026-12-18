@@ -80,7 +80,7 @@ if __name__ == "__main__":
         model_df = df.merge(detect_df, on="dhlabid")
         sami_language_codes = model_sami_language_codes[model]
 
-        # The statistics files only have books where the model found a Sámi paragraph
+        # Books with no paragraphs of 10-600 tokens are not in the statistics files
         logger.info(
             "%s: dropped %d books that are not in %s",
             model,
