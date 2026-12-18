@@ -11,7 +11,7 @@ Innstaller avhengigheter med `pdm install`
 
 ### Språkdeteksjon
 Bruk `detect.py` for å detektere språket i hvert avsnitt i en databasefil fra dhlab.
-Vi bruker både gielladetect og glotlid.
+Vi bruker både gielladetect, heliport og glotlid (v3 og v4).
 
 Kjør skriptet i parallell, ved å bruke GNU parallel:
 
@@ -19,10 +19,11 @@ Kjør skriptet i parallell, ved å bruke GNU parallel:
 ls /data/db/ft/alto_1* | parallel -j4 "pdm run detect.py {} out"
 ```
 
-Du kan laste ned HF-modellen for glotlid separat fra skriptkjøring slik (for Docker):
+Du kan laste ned HF-modellen for glotlid (v3 og v4) separat fra skriptkjøring slik (for Docker):
 ```bash
 mkdir models
 pdm run hf download cis-lmu/glotlid model_v3.bin --local-dir ./models
+pdm run hf download cis-lmu/glotlid model_v4.bin --local-dir ./models
 ```
 
 ### Enighet mellom språkdeteksjon-modellene
