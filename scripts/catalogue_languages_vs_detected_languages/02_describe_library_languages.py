@@ -10,7 +10,10 @@ from dhlab_language_detect.colors import (
     other_color,
     pastel_alpha,
 )
-from dhlab_language_detect.language_codes import describe_language_code
+from dhlab_language_detect.language_codes import (
+    describe_language_code,
+    library_sami_language_codes,
+)
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
@@ -101,6 +104,84 @@ def log_language_code_summary(languages_df: pd.DataFrame) -> None:
     )
 
 
+def log_sami_summary(df: pd.DataFrame) -> None:
+    # Map to ISO 639-3 first, so the obsolete MARC code "lap" counts as "smi"
+    iso_languages = df.library_languages.apply(
+        lambda language_list: {
+            describe_language_code(language, library_code=True)["ISO 639-3 code"]
+            for language in language_list
+        }
+    )
+    sami_languages = iso_languages.apply(
+        lambda languages: languages & set(library_sami_language_codes)
+    )
+    has_sami = sami_languages.apply(len) > 0
+    logger.info(
+        "%d of %d books (%.3f%%) have at least one Sámi language code",
+        has_sami.sum(),
+        len(df),
+        has_sami.mean() * 100,
+    )
+
+    raw_sami_codes = Counter(
+        language
+        for language_list in df.library_languages
+        for language in set(language_list)
+        if describe_language_code(language, library_code=True)["ISO 639-3 code"]
+        in library_sami_language_codes
+    )
+    for code, num_books in raw_sami_codes.most_common():
+        description = describe_language_code(code, library_code=True)
+        logger.info(
+            "Sámi code %s (%s, %s, ISO 639-3 %s): %d books",
+            code,
+            description["language name"],
+            description["code type"],
+            description["ISO 639-3 code"],
+            num_books,
+        )
+
+    sami_iso_languages = iso_languages[has_sami]
+    sami_only = sami_iso_languages.apply(
+        lambda languages: languages <= set(library_sami_language_codes)
+    )
+    logger.info(
+        "Of the books with a Sámi code: %d have only Sámi codes, %d also have other codes",
+        sami_only.sum(),
+        (~sami_only).sum(),
+    )
+
+    num_sami_per_book = Counter(sami_languages[has_sami].apply(len))
+    for num_sami, num_books in sorted(num_sami_per_book.items()):
+        logger.info("%d books have %d distinct Sámi codes", num_books, num_sami)
+
+    sami_combinations = Counter(
+        "+".join(sorted(languages))
+        for languages in sami_languages[has_sami]
+        if len(languages) > 1
+    )
+    logger.info(
+        "Combinations of several Sámi codes in one book: %s",
+        ", ".join(
+            f"{combination} ({num_books} books)"
+            for combination, num_books in sami_combinations.most_common()
+        ),
+    )
+
+    other_languages = Counter(
+        language
+        for languages in sami_iso_languages
+        for language in languages - set(library_sami_language_codes)
+    )
+    logger.info(
+        "Top 10 non-Sámi codes in books with a Sámi code: %s",
+        ", ".join(
+            f"{code} ({num_books} books)"
+            for code, num_books in other_languages.most_common(10)
+        ),
+    )
+
+
 if __name__ == "__main__":
     metadata_file = Path("data/library_metadata.jsonl")
 
@@ -176,3 +257,5 @@ if __name__ == "__main__":
     pie_file = figures_dir / "library_language_codes_pie.png"
     plot_top_languages_pie(languages_df, pie_file)
     logger.info("Wrote %s", pie_file)
+
+    log_sami_summary(df)
