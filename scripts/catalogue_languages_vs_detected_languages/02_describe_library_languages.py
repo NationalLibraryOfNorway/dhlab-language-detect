@@ -124,7 +124,7 @@ if __name__ == "__main__":
         "%d of %d books have no metadata (dropping)", len(liblangs_nan), len(df)
     )
     df = df[~df.library_languages.isna()]
-
+    logger.info("Number of books after dropping: %d", len(df))
     lens = df.library_languages.apply(len)
     c = Counter(lens)
     lens_df = pd.DataFrame(
