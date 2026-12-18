@@ -9,8 +9,8 @@ from dhlab_language_detect.models import language_detection_models
 
 
 def make_sankey(pairs_df: pd.DataFrame) -> go.Sankey:
-    library_codes = sorted(set(pairs_df["library language code"]))
-    predicted_codes = sorted(set(pairs_df["predicted language code"]))
+    library_codes = sorted(set(pairs_df["library_language_code"]))
+    predicted_codes = sorted(set(pairs_df["predicted_language_code"]))
     return go.Sankey(
         node={
             "label": library_codes + predicted_codes,
@@ -21,13 +21,13 @@ def make_sankey(pairs_df: pd.DataFrame) -> go.Sankey:
         link={
             # Library codes are the first nodes, predicted codes come after them
             "source": [
-                library_codes.index(lib) for lib in pairs_df["library language code"]
+                library_codes.index(lib) for lib in pairs_df["library_language_code"]
             ],
             "target": [
                 len(library_codes) + predicted_codes.index(pred)
-                for pred in pairs_df["predicted language code"]
+                for pred in pairs_df["predicted_language_code"]
             ],
-            "value": pairs_df["number of books"],
+            "value": pairs_df["number_of_books"],
             "color": rgba(other_color, 0.5),
         },
     )
@@ -39,7 +39,7 @@ if __name__ == "__main__":
     sankeys = {}
     titles = {}
     for model in language_detection_models:
-        disagreement_file = data_dir / f"{model}_sami_disagreements.jsonl"
+        disagreement_file = data_dir / f"{model}_disagreeing_books.jsonl"
         assert disagreement_file.exists(), (
             f"{disagreement_file} does not exist, run the scripts in order of number prefixes"
         )

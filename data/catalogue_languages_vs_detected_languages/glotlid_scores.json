@@ -1,49 +1,50 @@
 {
-    "number of books": 150693,
-    "number of agreements": 134229,
-    "accuracy": 0.8907447592124386,
-    "sami languages": {
-        "sme": {
-            "precision": 0.7452339688041595,
-            "recall": 0.9591078066914498,
-            "f1": 0.8387516254876463,
-            "number of books in library": 1345,
-            "number of books predicted": 1731
-        },
-        "sma": {
-            "precision": 0.971830985915493,
-            "recall": 0.9139072847682119,
-            "f1": 0.9419795221843004,
-            "number of books in library": 151,
-            "number of books predicted": 142
-        },
-        "smj": {
-            "precision": 0.9504132231404959,
-            "recall": 0.9126984126984127,
-            "f1": 0.9311740890688259,
-            "number of books in library": 126,
-            "number of books predicted": 121
-        },
-        "sms": {
-            "precision": 0.7777777777777778,
-            "recall": 1.0,
-            "f1": 0.875,
-            "number of books in library": 7,
-            "number of books predicted": 9
-        },
-        "smn": {
-            "precision": 0.75,
-            "recall": 1.0,
-            "f1": 0.8571428571428571,
-            "number of books in library": 3,
-            "number of books predicted": 4
-        },
-        "sju": {
-            "precision": null,
-            "recall": null,
-            "f1": null,
-            "number of books in library": 0,
-            "number of books predicted": 0
-        }
+    "sme": {
+        "precision": 0.7392550143266475,
+        "recall": 0.9591078066914498,
+        "f1": 0.8349514563106796,
+        "number_of_books_in_library": 1345,
+        "number_of_books_predicted": 1745,
+        "exists_in_model": true
+    },
+    "sma": {
+        "precision": 0.971830985915493,
+        "recall": 0.9139072847682119,
+        "f1": 0.9419795221843004,
+        "number_of_books_in_library": 151,
+        "number_of_books_predicted": 142,
+        "exists_in_model": true
+    },
+    "smj": {
+        "precision": 0.9504132231404959,
+        "recall": 0.9126984126984127,
+        "f1": 0.9311740890688259,
+        "number_of_books_in_library": 126,
+        "number_of_books_predicted": 121,
+        "exists_in_model": true
+    },
+    "smi": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "number_of_books_in_library": 1,
+        "number_of_books_predicted": 0,
+        "exists_in_model": false
+    },
+    "sms": {
+        "precision": 0.7777777777777778,
+        "recall": 1.0,
+        "f1": 0.875,
+        "number_of_books_in_library": 7,
+        "number_of_books_predicted": 9,
+        "exists_in_model": true
+    },
+    "smn": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571428571428571,
+        "number_of_books_in_library": 3,
+        "number_of_books_predicted": 4,
+        "exists_in_model": true
     }
 }
